@@ -1,0 +1,11 @@
+[package]
+name = "split_polygon_modeler"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+vulkano = "0.35.2"
+winit = "0.30.12"
+vulkano-shaders = "0.35.0"
+egui = "0.29"
+egui-winit = "0.29"
