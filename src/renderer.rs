@@ -1,4 +1,4 @@
-use crate::gui::GuiState;
+use crate::gui::GuiRenderer;
 use crate::mesh::Mesh;
 use crate::shaders;
 use crate::vertex::MyVertex;
@@ -51,7 +51,7 @@ pub struct Renderer {
     recreate_swapchain: bool,
     previous_frame_end: Option<Box<dyn GpuFuture>>,
     
-    gui: Option<GuiState>,
+    gui: Option<GuiRenderer>,
     render_pass: Option<Arc<vulkano::render_pass::RenderPass>>,
 }
 
@@ -231,8 +231,15 @@ impl Renderer {
             })
             .collect::<Vec<_>>();
 
-        // Initialize GUI (not rendered yet)
-        let gui = GuiState::new(&window);
+        // Initialize GUI
+        let gui = GuiRenderer::new(
+            &window,
+            self.device.clone(),
+            self.queue.clone(),
+            self.memory_allocator.clone(),
+            render_pass.clone(),
+            swapchain.image_format(),
+        );
 
         self.viewport.extent = [window_size.width as f32, window_size.height as f32];
         self.swapchain = Some(swapchain);
@@ -397,12 +404,10 @@ impl Renderer {
 
         builder.end_render_pass(Default::default()).unwrap();
 
-        // Process GUI (we'll render it properly later)
+        // Render GUI
         if let Some(gui) = &mut self.gui {
             gui.update_vertex_count(self.mesh.vertex_count());
-            let _full_output = gui.end_frame(window);
-            // TODO: Render egui output to Vulkan
-            // For now, we just compute it to keep egui happy
+            gui.render(window, &mut builder, &self.viewport);
         }
 
         let command_buffer = builder.build().unwrap();

@@ -2,6 +2,7 @@ mod vertex;
 mod mesh;
 mod camera;
 mod shaders;
+mod egui_shaders;
 mod gui;
 mod renderer;
 mod app;
